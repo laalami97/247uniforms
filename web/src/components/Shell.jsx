@@ -11,8 +11,20 @@ import { cx, Avatar } from './ui.jsx';
 import { Toaster, announce, setSound, soundOn, useLive, useLiveEvent } from './Live.jsx';
 
 export function Logo({ light, className }) {
-  const { t } = useI18n();
-  return <img src={light ? '/logo-light.png' : '/logo-dark.png'} alt={t('app')} className={cx('ltr h-9 w-auto', className)} />;
+  const { t, lang } = useI18n();
+  // Mark (icon) alone + wordmark set in site type: stays crisp at any size, no stretching.
+  return (
+    <span className={cx('ltr inline-flex items-center gap-2.5', className)}>
+      <img
+        src={light ? '/mark-light.png' : '/mark-dark.png'}
+        alt=""
+        className="h-9 w-auto shrink-0"
+      />
+      <span className={cx('whitespace-nowrap text-[15px] font-light leading-none tracking-[0.28em]', light ? 'text-white' : 'text-ink')}>
+        <span className="font-semibold">24·7</span> {lang === 'ar' ? 'يونيفورمز' : 'UNIFORMS'}
+      </span>
+    </span>
+  );
 }
 
 export function LangToggle({ className }) {

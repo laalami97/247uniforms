@@ -22,7 +22,10 @@ export default function QuotePrint() {
       </div>
       <article className="mx-auto max-w-[210mm] bg-white p-10 shadow-sm print:max-w-none print:p-0 print:shadow-none">
         <header className="flex items-start justify-between gap-6 border-b-2 border-brand pb-6">
-          <img src="/logo-dark.png" alt={t('app')} className="h-14 w-auto" />
+          <span className="ltr inline-flex items-center gap-2.5">
+          <img src="/mark-dark.png" alt="" className="h-12 w-auto" />
+          <span className="text-[13px] font-light tracking-[0.28em] text-ink"><b className="font-semibold">24·7</b> UNIFORMS</span>
+        </span>
           <div className="text-end">
             <h1 className="font-display text-2xl font-extrabold text-brand">{t('quotation')}</h1>
             <div className="ltr mt-1 text-sm font-semibold">{quote.number}{quote.version > 1 ? ` · v${quote.version}` : ''}</div>
