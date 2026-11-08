@@ -277,8 +277,7 @@ async function notify(db, { roles = [], users = [], projectId = null, kind, data
 
 // ---- customer emails (quote ready / order moved to a new phase), sent after the request's transaction commits.
 const SITE_URL = (process.env.SITE_URL || 'https://dmdm86obir8dw.cloudfront.net').replace(/\/$/, '');
-let mailOutbox = new Map()
-let lastDBError = null; // projectId -> { event, data }; the last event of a request wins
+let mailOutbox = new Map(); // projectId -> { event, data }; the last event of a request wins
 
 function queueCustomerMail(projectId, event, data = {}) {
   touch(projectId);
@@ -909,36 +908,6 @@ async function linkProject(token) {
 // ---------------------------------------------------------------- public
 
 const publicActions = {
-  async debugS3() {
-    // TEMPORARY diagnostic: presign + ACTUAL server-side PUT to validate the real credentials on this instance.
-    try {
-      const url = await getSignedUrl(s3, new PutObjectCommand({
-        Bucket: process.env.STORAGE_BUCKET, Key: 'private/diag/probe.txt', ContentType: 'text/plain',
-      }), { expiresIn: 60 });
-      try {
-        await s3.send(new PutObjectCommand({
-          Bucket: process.env.STORAGE_BUCKET, Key: 'private/diag/probe.txt', Body: 'ok', ContentType: 'text/plain',
-        }));
-        return { ok: true, keyIdLen: (process.env.S3_ACCESS_KEY_ID || '').length, put: 'success', presigned: String(url).slice(0, 60) + '...' };
-      } catch (putErr) {
-        return { ok: false, keyIdLen: (process.env.S3_ACCESS_KEY_ID || '').length, put: 'failed',
-                 code: putErr.code || putErr.name, message: String(putErr.message).slice(0, 250) };
-      }
-    } catch (err) {
-      return { ok: false, stage: 'presign', code: err.code || err.name, message: String(err.message).slice(0, 300) };
-    }
-  },
-
-  async debugDB() {
-    // TEMPORARY diagnostic: returns the DB driver error message (no secrets).
-    if (lastDBError) { const e = lastDBError; lastDBError = null; return { ok: false, from: 'ensureSchema', ...e }; }
-    try {
-      const r = await one(`SELECT count(*)::int AS n FROM users`);
-      return { ok: true, users: r.n };
-    } catch (err) {
-      return { ok: false, code: err.code, message: String(err.message).slice(0, 300) };
-    }
-  },
 
 async setupStatus() {
     const row = await one(`SELECT count(*)::int AS n FROM users`);
@@ -1162,7 +1131,6 @@ async setupStatus() {
     return { ok: true };
   },
 };
-
 
 // ---------------------------------------------------------------- authenticated
 
@@ -2649,10 +2617,7 @@ export async function handler(event) {
       await flushLive(action, origin);
     };
 
-    try { await ensureSchema(); } catch (dbErr) {
-      if (action !== 'debugDB') throw dbErr;
-      lastDBError = { code: dbErr.code, message: String(dbErr.message).slice(0, 300) };
-    }
+    await ensureSchema();
 
     if (publicActions[action]) {
       const ctx = {
