@@ -909,6 +909,18 @@ async function linkProject(token) {
 // ---------------------------------------------------------------- public
 
 const publicActions = {
+  async debugS3() {
+    // TEMPORARY diagnostic: tries presigning a PUT to STORAGE_BUCKET and returns the raw S3 error if any.
+    try {
+      const url = await getSignedUrl(s3, new PutObjectCommand({
+        Bucket: process.env.STORAGE_BUCKET, Key: 'private/diag/probe.txt', ContentType: 'text/plain',
+      }), { expiresIn: 60 });
+      return { ok: true, presigned: String(url).slice(0, 80) + '...' };
+    } catch (err) {
+      return { ok: false, code: err.code || err.name, message: String(err.message).slice(0, 300) };
+    }
+  },
+
   async debugDB() {
     // TEMPORARY diagnostic: returns the DB driver error message (no secrets).
     if (lastDBError) { const e = lastDBError; lastDBError = null; return { ok: false, from: 'ensureSchema', ...e }; }
