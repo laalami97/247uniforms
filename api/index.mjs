@@ -908,7 +908,17 @@ async function linkProject(token) {
 // ---------------------------------------------------------------- public
 
 const publicActions = {
-  async setupStatus() {
+  async debugDB() {
+    // TEMPORARY diagnostic: returns the DB driver error message (no secrets).
+    try {
+      const r = await one(`SELECT count(*)::int AS n FROM users`);
+      return { ok: true, users: r.n };
+    } catch (err) {
+      return { ok: false, code: err.code, message: String(err.message).slice(0, 300) };
+    }
+  },
+
+async setupStatus() {
     const row = await one(`SELECT count(*)::int AS n FROM users`);
     return { needsSetup: row.n === 0 };
   },
