@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* 24·7 Uniforms brand: navy, periwinkle → purple gradient, soft lavender surfaces */
+@theme {
+  --color-paper: #f4f3fb;
+  --color-paper-2: #e9e8f5;
+  --color-card: #ffffff;
+  --color-ink: #1f2747;
+  --color-ink-2: #3a4266;
+  --color-muted: #6b7091;
+  --color-line: #dedcef;
+  --color-brand: #2b408a;
+  --color-peri: #7a94ce;
+  --color-lilac: #ab8bc1;
+  --color-accent: #6e5ca8;
+  --color-accent-soft: #ece8f6;
+  --color-danger: #b4351f;
+  --color-danger-soft: #fbe5e0;
+  --color-moss: #18786f;
+  --color-moss-soft: #d6f0ec;
+  --color-amber: #9a5b06;
+  --color-amber-soft: #f6e6c9;
+  --color-sky: #2b408a;
+  --color-sky-soft: #e0e6f6;
+
+  --font-display: "Playfair Display", "El Messiri", Georgia, serif;
+  --font-sans: "Poppins", "IBM Plex Sans Arabic", ui-sans-serif, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+html[dir="rtl"] {
+  --font-display: "El Messiri", "Playfair Display", serif;
+  --font-sans: "IBM Plex Sans Arabic", "Poppins", sans-serif;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.brand-gradient { background-image: linear-gradient(120deg, #7a94ce 0%, #8592cb 45%, #ab8bc1 100%); }
+.brand-text {
+  background-image: linear-gradient(120deg, #7a94ce, #ab8bc1);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+.num { font-variant-numeric: tabular-nums; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 0.45s cubic-bezier(.2,.7,.2,1) both; }
+.rise-1 { animation-delay: 40ms; }
+.rise-2 { animation-delay: 90ms; }
+.rise-3 { animation-delay: 140ms; }
+.rise-4 { animation-delay: 190ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
+}
+
+input, textarea, select { font: inherit; }
+
+/* keep latin identifiers LTR inside RTL layouts */
+.ltr { direction: ltr; unicode-bidi: isolate; }
+
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+}
