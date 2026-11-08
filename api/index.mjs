@@ -910,14 +910,22 @@ async function linkProject(token) {
 
 const publicActions = {
   async debugS3() {
-    // TEMPORARY diagnostic: tries presigning a PUT to STORAGE_BUCKET and returns the raw S3 error if any.
+    // TEMPORARY diagnostic: presign + ACTUAL server-side PUT to validate the real credentials on this instance.
     try {
       const url = await getSignedUrl(s3, new PutObjectCommand({
         Bucket: process.env.STORAGE_BUCKET, Key: 'private/diag/probe.txt', ContentType: 'text/plain',
       }), { expiresIn: 60 });
-      return { ok: true, presigned: String(url).slice(0, 80) + '...' };
+      try {
+        await s3.send(new PutObjectCommand({
+          Bucket: process.env.STORAGE_BUCKET, Key: 'private/diag/probe.txt', Body: 'ok', ContentType: 'text/plain',
+        }));
+        return { ok: true, keyIdLen: (process.env.S3_ACCESS_KEY_ID || '').length, put: 'success', presigned: String(url).slice(0, 60) + '...' };
+      } catch (putErr) {
+        return { ok: false, keyIdLen: (process.env.S3_ACCESS_KEY_ID || '').length, put: 'failed',
+                 code: putErr.code || putErr.name, message: String(putErr.message).slice(0, 250) };
+      }
     } catch (err) {
-      return { ok: false, code: err.code || err.name, message: String(err.message).slice(0, 300) };
+      return { ok: false, stage: 'presign', code: err.code || err.name, message: String(err.message).slice(0, 300) };
     }
   },
 
