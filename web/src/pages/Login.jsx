@@ -13,9 +13,13 @@ export default function Login() {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    api('setupStatus').then((r) => setNeedsSetup(r.needsSetup)).catch(() => setNeedsSetup(false));
-  }, []);
+  const refresh = () => {
+    api('setupStatus').then((r) => setNeedsSetup(r.needsSetup)).catch(() => {
+      // Unreachable / waking-up server: assume first-run setup so the admin account can always be created.
+      setNeedsSetup(true);
+    });
+  };
+  useEffect(refresh, []);
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
