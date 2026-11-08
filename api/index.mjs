@@ -277,7 +277,8 @@ async function notify(db, { roles = [], users = [], projectId = null, kind, data
 
 // ---- customer emails (quote ready / order moved to a new phase), sent after the request's transaction commits.
 const SITE_URL = (process.env.SITE_URL || 'https://dmdm86obir8dw.cloudfront.net').replace(/\/$/, '');
-let mailOutbox = new Map(); // projectId -> { event, data }; the last event of a request wins
+let mailOutbox = new Map()
+let lastDBError = null; // projectId -> { event, data }; the last event of a request wins
 
 function queueCustomerMail(projectId, event, data = {}) {
   touch(projectId);
@@ -910,6 +911,7 @@ async function linkProject(token) {
 const publicActions = {
   async debugDB() {
     // TEMPORARY diagnostic: returns the DB driver error message (no secrets).
+    if (lastDBError) { const e = lastDBError; lastDBError = null; return { ok: false, from: 'ensureSchema', ...e }; }
     try {
       const r = await one(`SELECT count(*)::int AS n FROM users`);
       return { ok: true, users: r.n };
@@ -2627,7 +2629,10 @@ export async function handler(event) {
       await flushLive(action, origin);
     };
 
-    await ensureSchema();
+    try { await ensureSchema(); } catch (dbErr) {
+      if (action !== 'debugDB') throw dbErr;
+      lastDBError = { code: dbErr.code, message: String(dbErr.message).slice(0, 300) };
+    }
 
     if (publicActions[action]) {
       const ctx = {
